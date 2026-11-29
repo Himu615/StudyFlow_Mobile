@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Animated, AppState, Image, ImageBackground, KeyboardAvoidingView, Linking, Modal, NativeModules, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Animated, AppState, BackHandler, Image, ImageBackground, KeyboardAvoidingView, Linking, Modal, NativeModules, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { StatusBar } from "expo-status-bar";
 import * as Notifications from "expo-notifications";
@@ -885,6 +885,22 @@ function HomeScreen({ auth, onLogout, onProfileUpdated }) {
     const subscription = AppState.addEventListener("change", (state) => { if (state === "active") loadTasks(); });
     return () => subscription.remove();
   }, []);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (showForm) {
+        setShowForm(false);
+        setEditingTask(null);
+        return true;
+      }
+      if (activeView !== "home") {
+        setActiveView("home");
+        return true;
+      }
+      return false;
+    });
+    return () => subscription.remove();
+  }, [activeView, showForm]);
 
   async function toggleTask(task) {
     const nextCompleted = !task.completed;
