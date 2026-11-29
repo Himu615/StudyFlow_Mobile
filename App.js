@@ -467,6 +467,7 @@ function NotesPanel({ userId }) {
   const [notes, setNotes] = useState([]);
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState(null);
+  const [selectedNote, setSelectedNote] = useState(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(true);
@@ -525,7 +526,8 @@ function NotesPanel({ userId }) {
     </View>
     {busy ? <ActivityIndicator color="#11806b" /> : null}
     {!busy && visibleNotes.length === 0 ? <View style={styles.emptyCard}><Text style={styles.emptyTitle}>No notes found</Text><Text style={styles.emptyText}>Write a note above to keep ideas on this device.</Text></View> : null}
-    {visibleNotes.map((note) => <View key={note.id} style={styles.noteCard}><Text style={styles.noteCardTitle}>{note.title}</Text><Text style={styles.noteCardBody} numberOfLines={4}>{note.body || "Empty note"}</Text><Text style={styles.noteDate}>{new Date(note.updatedAt).toLocaleString()}</Text><View style={styles.noteActions}><Pressable onPress={() => startEdit(note)}><Text style={styles.editText}>Edit</Text></Pressable><Pressable onPress={() => removeNote(note)}><Text style={styles.deleteText}>Delete</Text></Pressable></View></View>)}
+    {visibleNotes.map((note) => <Pressable key={note.id} onPress={() => setSelectedNote(note)} style={styles.noteCard}><Text style={styles.noteCardTitle}>{note.title}</Text><Text style={styles.noteCardBody} numberOfLines={4}>{note.body || "Empty note"}</Text><Text style={styles.noteDate}>{new Date(note.updatedAt).toLocaleString()}</Text><View style={styles.noteActions}><Pressable onPress={() => startEdit(note)}><Text style={styles.editText}>Edit</Text></Pressable><Pressable onPress={() => removeNote(note)}><Text style={styles.deleteText}>Delete</Text></Pressable></View></Pressable>)}
+    {selectedNote ? <Modal animationType="slide" transparent visible onRequestClose={() => setSelectedNote(null)}><View style={{ flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(16,47,42,0.45)" }}><View style={{ maxHeight: "82%", borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 22, backgroundColor: "#fff" }}><View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><Text style={styles.noteCardTitle}>{selectedNote.title}</Text><Pressable onPress={() => setSelectedNote(null)}><Text style={styles.closeText}>Close</Text></Pressable></View><ScrollView style={{ marginTop: 18 }}><Text style={[styles.noteCardBody, { fontSize: 16, lineHeight: 25 }]}>{selectedNote.body || "Empty note"}</Text><Text style={styles.noteDate}>{new Date(selectedNote.updatedAt).toLocaleString()}</Text></ScrollView><View style={styles.noteActions}><Button title="Edit note" onPress={() => { setSelectedNote(null); startEdit(selectedNote); }} /><Pressable onPress={() => setSelectedNote(null)}><Text style={styles.closeText}>Done</Text></Pressable></View></View></View></Modal> : null}
   </View>;
 }
 
